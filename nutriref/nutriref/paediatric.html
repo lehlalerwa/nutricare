@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paediatric Conditions · NutriRef</title>
+<link rel="stylesheet" href="style.css">
+<style>:root{--accent:#C2693A;}</style>
+</head>
+<body>
+
+<div class="masthead">
+  <div class="brand">Nutri<span class="dot">Ref</span></div>
+  <div class="tagline">Clinical Nutrition Reference</div>
+</div>
+<nav class="tabstrip" id="tabstrip"></nav>
+
+<div class="shell">
+  <div class="section-head">
+    <div class="eyebrow">Section 02</div>
+    <h1>Paediatric Conditions</h1>
+    <p>Age-banded and disease-specific requirements, from prematurity through adolescence.</p>
+  </div>
+
+  <div class="search-row">
+    <input type="search" id="q" placeholder="Search by condition or age group…">
+  </div>
+
+  <div class="chart-grid" id="grid"></div>
+
+  <footer>For severe acute malnutrition feeding phases, see the SAM Protocol section.</footer>
+</div>
+
+<script src="nav.js"></script>
+<script src="data.js"></script>
+<script>
+renderNav("paediatric.html");
+
+function field(v){
+  if (v === null || v === undefined) return "—";
+  v = String(v).trim();
+  if (v === "") return "—";
+  return v;
+}
+function flagged(v){
+  return typeof v === "string" && v.includes("NEEDS REVIEW");
+}
+
+const grid = document.getElementById("grid");
+grid.innerHTML = DATA.paeds.map(row => {
+  const name = row["Condition"];
+  const step = row["Step"];
+  const age = row["Age-Group"];
+  const carb = row["Carbohydrates (g/kg/day)"];
+  return `
+  <div class="chart-card" data-name="${(name||'').toLowerCase()} ${(age||'').toLowerCase()}">
+    <h3>${name}${step ? ` <span style="font-size:.7rem;font-weight:500;color:var(--ink-soft);">— ${step}</span>` : ""}</h3>
+    <div class="sub">${field(age)}</div>
+    <dl>
+      <dt>Energy</dt><dd>${field(row["Energy (kcal/kg/day)"])} kcal/kg/day</dd>
+      <dt>Protein</dt><dd>${field(row["Protein (g/kg/day)"])} g/kg/day</dd>
+      <dt>Lipids</dt><dd>${field(row["Lipids (g/kg/d)"])}</dd>
+      <dt>Carbohydrate</dt><dd>${flagged(carb) ? `<span class="flag">check source</span>` : field(carb) + (carb && carb !== "—" ? " g/kg/day" : "")}</dd>
+      <dt>Fluids</dt><dd>${field(row["Fluids (ml/kg/day)"])}</dd>
+    </dl>
+    ${row["Notes"] ? `<div class="notes">${row["Notes"]}</div>` : ""}
+    ${row["Source"] ? `<div class="src">${row["Source"]}</div>` : ""}
+  </div>`;
+}).join("");
+
+liveFilter("q", "#grid .chart-card", el => el.dataset.name);
+</script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fluid Requirements · NutriRef</title>
+<link rel="stylesheet" href="style.css">
+<style>:root{--accent:#2D7A8C;}</style>
+</head>
+<body>
+
+<div class="masthead">
+  <div class="brand">Nutri<span class="dot">Ref</span></div>
+  <div class="tagline">Clinical Nutrition Reference</div>
+</div>
+<nav class="tabstrip" id="tabstrip"></nav>
+
+<div class="shell">
+  <div class="section-head">
+    <div class="eyebrow">Section 07</div>
+    <h1>Fluid Requirements</h1>
+    <p>Maintenance fluid volumes by age band.</p>
+  </div>
+
+  <table class="lab">
+    <thead>
+      <tr><th>Age</th><th>ml per kg / day</th><th>Reference</th></tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+
+  <footer>Shaw &amp; Lawson, 2007, pg13.</footer>
+</div>
+
+<script src="nav.js"></script>
+<script src="data.js"></script>
+<script>
+renderNav("fluids.html");
+const tbody = document.getElementById("tbody");
+tbody.innerHTML = DATA.fluids.map(r => `
+  <tr>
+    <td>${r["AGE"]}</td>
+    <td class="num">${r["ml per kg"]}</td>
+    <td>${r["Reference"] || "—"}</td>
+  </tr>
+`).join("");
+</script>
+</body>
+</html>

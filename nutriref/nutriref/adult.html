@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adult Conditions · NutriRef</title>
+<link rel="stylesheet" href="style.css">
+<style>:root{--accent:#2F6361;}</style>
+</head>
+<body>
+
+<div class="masthead">
+  <div class="brand">Nutri<span class="dot">Ref</span></div>
+  <div class="tagline">Clinical Nutrition Reference</div>
+</div>
+<nav class="tabstrip" id="tabstrip"></nav>
+
+<div class="shell">
+  <div class="section-head">
+    <div class="eyebrow">Section 01</div>
+    <h1>Adult Conditions</h1>
+    <p>Disease-specific energy, protein, fat and carbohydrate targets for adult patients.</p>
+  </div>
+
+  <div class="search-row">
+    <input type="search" id="q" placeholder="Search by condition (e.g. renal, diabetes, burns)…">
+  </div>
+
+  <div class="chart-grid" id="grid"></div>
+
+  <footer>Sources as cited per card. Confirm against current institutional protocol.</footer>
+</div>
+
+<script src="nav.js"></script>
+<script src="data.js"></script>
+<script>
+renderNav("adult.html");
+
+function field(v){ return (v && v.trim && v.trim() !== "") ? v : "—"; }
+
+const grid = document.getElementById("grid");
+grid.innerHTML = DATA.adult.map(row => {
+  const name = row["Disease/Condition"].trim();
+  const desc = row["Description"];
+  return `
+  <div class="chart-card" data-name="${name.toLowerCase()} ${(desc||'').toLowerCase()}">
+    <h3>${name}</h3>
+    ${desc ? `<div class="sub">${desc}</div>` : ""}
+    <dl>
+      <dt>Energy</dt><dd>${field(row["Energy (kcal/kg/day)"])} kcal/kg/day</dd>
+      <dt>Protein</dt><dd>${field(row["Protein (g/kg/day)"])} g/kg/day</dd>
+      <dt>Fat</dt><dd>${field(row["Fat (% of total kcal)"])}</dd>
+      <dt>Carbohydrate</dt><dd>${field(row["Carbohydrates (% of total kcal)"])}</dd>
+    </dl>
+    ${row["Notes"] ? `<div class="notes">${row["Notes"]}</div>` : ""}
+    ${row["Source/Reference"] ? `<div class="src">${row["Source/Reference"]}</div>` : ""}
+  </div>`;
+}).join("");
+
+liveFilter("q", "#grid .chart-card", el => el.dataset.name);
+</script>
+</body>
+</html>

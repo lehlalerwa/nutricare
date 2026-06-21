@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biochemistry · Adult · NutriRef</title>
+<link rel="stylesheet" href="style.css">
+<style>:root{--accent:#3B5874;}</style>
+</head>
+<body>
+
+<div class="masthead">
+  <div class="brand">Nutri<span class="dot">Ref</span></div>
+  <div class="tagline">Clinical Nutrition Reference</div>
+</div>
+<nav class="tabstrip" id="tabstrip"></nav>
+
+<div class="shell">
+  <div class="section-head">
+    <div class="eyebrow">Section 04</div>
+    <h1>Biochemistry — Adult</h1>
+    <p>NHLS normal reference ranges, grouped by panel.</p>
+  </div>
+
+  <div class="search-row">
+    <input type="search" id="q" placeholder="Search a test name…">
+  </div>
+
+  <table class="lab" id="tbl">
+    <thead>
+      <tr><th>Test</th><th>Normal Range</th><th>Units</th><th>Source</th></tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+
+  <footer>NHLS — National Health Laboratory Service reference ranges.</footer>
+</div>
+
+<script src="nav.js"></script>
+<script src="data.js"></script>
+<script>
+renderNav("biochem-adult.html");
+
+const tbody = document.getElementById("tbody");
+let html = "";
+let lastCat = null;
+DATA.biochemAdult.forEach(r => {
+  if (r.Category !== lastCat) {
+    html += `<tr class="cat-row" data-name="${(r.Category||'').toLowerCase()}"><td colspan="4">${r.Category}</td></tr>`;
+    lastCat = r.Category;
+  }
+  html += `<tr data-name="${(r.Test||'').toLowerCase()}">
+    <td>${r.Test}</td>
+    <td class="num">${r.Range}</td>
+    <td class="num">${r.Units}</td>
+    <td>${r.Source}</td>
+  </tr>`;
+});
+tbody.innerHTML = html;
+
+liveFilter("q", "#tbody tr:not(.cat-row)", el => el.dataset.name);
+</script>
+</body>
+</html>

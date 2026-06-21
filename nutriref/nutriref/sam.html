@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAM Protocol · NutriRef</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  :root{--accent:#9C4221;}
+  .phase-block{margin-bottom:34px;}
+  .phase-title{
+    display:inline-block;
+    background:var(--rust);
+    color:#fff;
+    font-size:.75rem;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    font-weight:700;
+    padding:5px 12px;
+    border-radius:3px;
+    margin-bottom:12px;
+  }
+</style>
+</head>
+<body>
+
+<div class="masthead">
+  <div class="brand">Nutri<span class="dot">Ref</span></div>
+  <div class="tagline">Clinical Nutrition Reference</div>
+</div>
+<nav class="tabstrip" id="tabstrip"></nav>
+
+<div class="shell">
+  <div class="section-head">
+    <div class="eyebrow">Section 03</div>
+    <h1>SAM Protocol</h1>
+    <p>Severe acute malnutrition feeding phases — stabilisation, transition, rehabilitation and outpatient management.</p>
+  </div>
+
+  <div id="phases"></div>
+
+  <footer>WHO SAM Guidelines · UNICEF CMAM Statement · SA DoH IMAM</footer>
+</div>
+
+<script src="nav.js"></script>
+<script src="data.js"></script>
+<script>
+renderNav("sam.html");
+
+// group rows by Phase
+const groups = {};
+const order = [];
+DATA.sam.forEach(r => {
+  const p = r["Phase"];
+  if (!groups[p]) { groups[p] = []; order.push(p); }
+  groups[p].push(r);
+});
+
+const container = document.getElementById("phases");
+container.innerHTML = order.map(phase => {
+  const rows = groups[phase];
+  const cards = rows.map(r => `
+    <div class="chart-card">
+      <h3>${r["Therapeutic Feed"]}</h3>
+      <dl>
+        <dt>Energy</dt><dd>${r["Energy Requirement"]}</dd>
+        <dt>Protein</dt><dd>${r["Protein Requirement"]}</dd>
+        <dt>Carbohydrate</dt><dd>${r["Carbohydrate"]}</dd>
+        <dt>Fat</dt><dd>${r["Fat"]}</dd>
+      </dl>
+      ${r["Clinical Notes"] ? `<div class="notes">${r["Clinical Notes"]}</div>` : ""}
+      ${r["Reference"] ? `<div class="src">${r["Reference"]}</div>` : ""}
+    </div>
+  `).join("");
+  return `
+    <div class="phase-block">
+      <span class="phase-title">${phase}</span>
+      <div class="chart-grid">${cards}</div>
+    </div>
+  `;
+}).join("");
+</script>
+</body>
+</html>

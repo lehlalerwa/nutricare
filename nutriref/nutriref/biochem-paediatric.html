@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biochemistry · Paediatric · NutriRef</title>
+<link rel="stylesheet" href="style.css">
+<style>:root{--accent:#3B5874;}</style>
+</head>
+<body>
+
+<div class="masthead">
+  <div class="brand">Nutri<span class="dot">Ref</span></div>
+  <div class="tagline">Clinical Nutrition Reference</div>
+</div>
+<nav class="tabstrip" id="tabstrip"></nav>
+
+<div class="shell">
+  <div class="section-head">
+    <div class="eyebrow">Section 05</div>
+    <h1>Biochemistry — Paediatric</h1>
+    <p>SANLS normal reference ranges, grouped by panel.</p>
+  </div>
+
+  <div class="search-row">
+    <input type="search" id="q" placeholder="Search a test name…">
+  </div>
+
+  <table class="lab" id="tbl">
+    <thead>
+      <tr><th>Test</th><th>Normal / Reference Range</th><th>Source</th></tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+
+  <footer>SANLS — South African National Laboratory Service reference ranges.</footer>
+</div>
+
+<script src="nav.js"></script>
+<script src="data.js"></script>
+<script>
+renderNav("biochem-paediatric.html");
+
+const tbody = document.getElementById("tbody");
+let html = "";
+let lastCat = null;
+DATA.biochemPaeds.forEach(r => {
+  const cat = r["Category"];
+  if (cat !== lastCat) {
+    html += `<tr class="cat-row"><td colspan="3">${cat}</td></tr>`;
+    lastCat = cat;
+  }
+  const name = r["Test Name"];
+  html += `<tr data-name="${(name||'').toLowerCase()}">
+    <td>${name}</td>
+    <td class="num">${r["Normal / Reference Range"]}</td>
+    <td>${r["Reference Source"]}</td>
+  </tr>`;
+});
+tbody.innerHTML = html;
+
+liveFilter("q", "#tbody tr:not(.cat-row)", el => el.dataset.name);
+</script>
+</body>
+</html>
